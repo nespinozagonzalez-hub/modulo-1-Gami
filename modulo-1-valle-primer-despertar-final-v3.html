@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Módulo 1 — Valle del Primer Despertar</title>
+<style>
+  :root{
+    --bg:#07111f;
+    --bg2:#0e1d30;
+    --panel:rgba(8,18,31,.84);
+    --panel-2:rgba(13,27,45,.92);
+    --line:rgba(255,255,255,.12);
+    --gold:#f0c46a;
+    --gold-2:#ffdd91;
+    --cyan:#7ce9ff;
+    --violet:#b69cff;
+    --green:#9ce7ae;
+    --danger:#ff8f8f;
+    --text:#eef4ff;
+    --muted:#b8c7dd;
+    --shadow:0 20px 40px rgba(0,0,0,.35);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#1a2d49 0%,#0c1628 38%,#050b14 100%);color:var(--text);overflow:hidden}
+  button,input,select{font:inherit}
+  .hidden{display:none !important}
+  .app{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12px}
+
+  /* 16:9 stage */
+  .stage{
+    width:min(100vw - 24px, calc((100vh - 24px) * 16 / 9));
+    height:min(100vh - 24px, calc((100vw - 24px) * 9 / 16));
+    position:relative;
+    border-radius:28px;
+    overflow:hidden;
+    background:linear-gradient(180deg,#12223a 0%,#0b1423 52%,#09111b 100%);
+    box-shadow:0 25px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  /* Intro */
+  .intro{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(248,215,130,.22), transparent 16%),
+      radial-gradient(circle at 16% 32%, rgba(77,170,255,.16), transparent 20%),
+      radial-gradient(circle at 84% 24%, rgba(176,117,255,.12), transparent 18%),
+      linear-gradient(180deg, rgba(9,19,34,.1), rgba(6,10,18,.38)),
+      linear-gradient(180deg,#152947 0%,#0a1321 54%,#08111c 100%);
+  }
+  .intro::before{
+    content:"";position:absolute;inset:auto -8% -8% -8%;height:54%;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(240,196,106,.16), transparent 42%),
+      linear-gradient(180deg, transparent 0%, rgba(0,0,0,.18) 20%, rgba(0,0,0,.4) 70%),
+      linear-gradient(90deg,#182f42 0 18%,#1c364e 18% 24%,#1b3147 24% 43%,#223b55 43% 54%,#1d334a 54% 71%,#182e44 71% 100%);
+    clip-path: polygon(0 100%,0 34%,8% 44%,13% 33%,20% 48%,25% 26%,34% 49%,39% 22%,47% 41%,55% 17%,63% 43%,69% 27%,75% 47%,82% 28%,89% 40%,100% 20%,100% 100%);
+    opacity:.9;
+  }
+  .intro::after{
+    content:"";position:absolute;left:50%;top:18%;transform:translateX(-50%);width:140px;height:140px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,240,188,.95) 0%, rgba(240,196,106,.72) 15%, rgba(240,196,106,.16) 42%, rgba(240,196,106,0) 62%);
+    filter:blur(1px);
+    box-shadow:0 0 28px rgba(240,196,106,.55),0 0 80px rgba(240,196,106,.24);
+  }
+  .particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .particle{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle, rgba(255,234,180,.95), rgba(255,234,180,.08));animation:float linear infinite;opacity:.7}
+  @keyframes float{from{transform:translateY(12px);opacity:0}15%{opacity:.8}to{transform:translateY(-72vh);opacity:0}}
+  .intro-card{
+    position:relative;z-index:2;width:min(78%,900px);padding:34px 36px;border-radius:28px;
+    background:linear-gradient(180deg, rgba(11,22,38,.7), rgba(8,15,26,.88));
+    border:1px solid rgba(255,255,255,.1);backdrop-filter: blur(12px);
+    text-align:center;box-shadow:var(--shadow)
+  }
+  .eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:.78rem;color:var(--gold-2);margin-bottom:12px}
+  .title{font-size:clamp(1.8rem,3.9vw,3.5rem);line-height:1.04;margin:0 0 10px;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .subtitle{font-size:clamp(.96rem,1.4vw,1.16rem);color:var(--muted);line-height:1.65;max-width:800px;margin:0 auto 24px}
+  .intro-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{border:none;border-radius:999px;padding:14px 24px;cursor:pointer;transition:.25s transform,.25s box-shadow,.25s filter;box-shadow:var(--shadow)}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),#d89f38);color:#15100a;font-weight:900}
+  .btn-secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.1)}
+
+  /* Main map */
+  .map-screen{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,#132642 0%,#0d1b2f 38%,#0a1321 100%)}
+  .topbar,.bottombar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(6,11,19,.56);backdrop-filter:blur(9px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .bottombar{border-top:1px solid rgba(255,255,255,.06);border-bottom:none;padding:10px 18px;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand h1{font-size:clamp(1rem,1.7vw,1.45rem);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand small{display:block;color:var(--muted);font-size:.8rem}
+  .progress-pill{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);font-weight:700;color:var(--gold-2)}
+
+  .map-wrap{position:relative;overflow:hidden}
+  .cartography{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 14% 14%, rgba(130,196,255,.14), transparent 17%),
+      radial-gradient(circle at 76% 20%, rgba(255,207,120,.11), transparent 14%),
+      radial-gradient(circle at 58% 66%, rgba(178,136,255,.11), transparent 15%),
+      linear-gradient(180deg, rgba(126,188,255,.18), transparent 28%),
+      linear-gradient(180deg,#163252 0%,#12304d 44%,#13263f 100%);
+  }
+  .cartography::before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(transparent 0 95%, rgba(255,255,255,.035) 95% 96%, transparent 96% 100%),
+      linear-gradient(90deg, transparent 0 95%, rgba(255,255,255,.025) 95% 96%, transparent 96% 100%);
+    background-size:84px 84px;opacity:.6;mix-blend-mode:screen;
+  }
+  .cartography::after{
+    content:"";position:absolute;inset:7% 6% 10% 6%;border-radius:24px;
+    background:
+      radial-gradient(circle at 80% 17%, rgba(240,196,106,.18), transparent 15%),
+      radial-gradient(circle at 20% 75%, rgba(112,225,255,.13), transparent 18%),
+      linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+    border:1px solid rgba(255,255,255,.05);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+
+  .terrain{position:absolute;inset:0;pointer-events:none}
+  .mountain,.altar-mountain,.ridge,.lake,.forest,.road,.compass,.route-hint{position:absolute}
+  .mountain{left:4%;bottom:14%;width:35%;height:44%;background:linear-gradient(180deg,#243b53,#112336);clip-path:polygon(2% 100%,16% 62%,24% 70%,35% 34%,48% 61%,58% 52%,74% 18%,89% 58%,98% 44%,100% 100%);opacity:.74}
+  .altar-mountain{right:6%;bottom:11%;width:36%;height:48%;background:linear-gradient(180deg,#2d4662,#17293d);clip-path:polygon(1% 100%,13% 66%,23% 55%,35% 22%,48% 58%,61% 34%,76% 44%,88% 16%,100% 100%);opacity:.85;filter:drop-shadow(0 14px 24px rgba(0,0,0,.35))}
+  .ridge{left:22%;bottom:18%;width:56%;height:26%;background:linear-gradient(180deg,#22374b,#0d1f31);clip-path:polygon(0 100%,7% 70%,16% 74%,25% 52%,36% 66%,48% 42%,60% 58%,74% 38%,85% 54%,100% 28%,100% 100%);opacity:.72}
+  .lake{left:39%;bottom:21%;width:18%;height:8%;border-radius:50%;background:radial-gradient(circle at 50% 45%, rgba(124,233,255,.4), rgba(124,233,255,.08) 55%, rgba(124,233,255,0) 70%);filter:blur(1px)}
+  .forest{left:10%;bottom:14%;width:18%;height:11%;background:radial-gradient(circle at 50% 40%, rgba(156,231,174,.14), rgba(156,231,174,0) 60%)}
+  .road{height:5px;border-radius:999px;background:linear-gradient(90deg, rgba(240,196,106,.08), rgba(240,196,106,.3), rgba(240,196,106,.08));box-shadow:0 0 8px rgba(240,196,106,.18)}
+  .road.r1{left:23%;top:59%;width:18%;transform:rotate(-14deg)}
+  .road.r2{left:39%;top:51%;width:16%;transform:rotate(12deg)}
+  .road.r3{left:49%;top:60%;width:13%;transform:rotate(36deg)}
+  .road.r4{left:58%;top:42%;width:15%;transform:rotate(-18deg)}
+  .road.r5{left:63%;top:26%;width:10%;transform:rotate(-28deg)}
+  .compass{left:4%;top:8%;width:90px;height:90px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:radial-gradient(circle, rgba(255,255,255,.05), rgba(255,255,255,.01));display:grid;place-items:center;color:var(--gold-2);font-weight:800;opacity:.9;box-shadow:inset 0 0 22px rgba(255,255,255,.05)}
+  .compass::before,.compass::after{content:"";position:absolute;background:rgba(255,255,255,.14)}
+  .compass::before{width:2px;height:68px}.compass::after{height:2px;width:68px}
+  .compass span{position:absolute;font-size:.8rem}
+  .compass .n{top:6px}.compass .s{bottom:6px}.compass .e{right:10px}.compass .o{left:10px}
+  .route-hint{left:50%;bottom:7%;transform:translateX(-50%);padding:12px 16px;border-radius:18px;background:rgba(8,18,31,.72);border:1px solid rgba(255,255,255,.08);color:var(--muted);max-width:520px;line-height:1.5;font-size:.88rem;z-index:2;text-align:center}
+
+  /* Nodes */
+  .node{position:absolute;transform:translate(-50%,-50%);z-index:5;background:none;border:none;color:var(--text);cursor:pointer;text-align:center;padding:0}
+  .node .pulse{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle, rgba(255,255,255,.96) 0%, rgba(240,196,106,.8) 18%, rgba(240,196,106,.18) 55%, rgba(240,196,106,0) 72%);box-shadow:0 0 20px rgba(240,196,106,.34);margin:0 auto 6px;position:relative}
+  .node .pulse::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(240,196,106,.28);animation:pulse 2.2s infinite}
+  .node .icon{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold-2),#e09f3d);box-shadow:0 0 12px rgba(240,196,106,.4)}
+  .node .label{font-size:.8rem;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(8,18,31,.78);border:1px solid rgba(255,255,255,.08);white-space:nowrap;backdrop-filter:blur(4px)}
+  .node.available .pulse{background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(124,233,255,.85) 18%, rgba(124,233,255,.16) 55%, rgba(124,233,255,0) 72%);box-shadow:0 0 20px rgba(124,233,255,.35)}
+  .node.available .icon{background:linear-gradient(135deg,#d7f7ff,#62dfff)}
+  .node.completed .pulse{background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(156,231,174,.85) 18%, rgba(156,231,174,.15) 55%, rgba(156,231,174,0) 72%);box-shadow:0 0 24px rgba(156,231,174,.35)}
+  .node.completed .icon{background:linear-gradient(135deg,#dfffe7,#62c879)}
+  .node:hover .label{border-color:rgba(240,196,106,.4);transform:translateY(-1px)}
+  .node[data-node="guide"]{left:20%;top:58%}
+  .node[data-node="resources"]{left:39%;top:50%}
+  .node[data-node="quiz"]{left:57%;top:57%}
+  .node[data-node="match"]{left:67%;top:43%}
+  .node[data-node="memory"]{left:75%;top:28%}
+  .node[data-node="altar"]{left:86%;top:24%}
+  .node[data-node="altar"] .label{margin-top:2px}
+  .node.resource-node .pulse{width:26px;height:26px;margin-bottom:4px;background:radial-gradient(circle, rgba(255,255,255,.94) 0%, rgba(124,233,255,.78) 18%, rgba(124,233,255,.14) 56%, rgba(124,233,255,0) 72%);box-shadow:0 0 16px rgba(124,233,255,.24)}
+  .node.resource-node .icon{width:13px;height:13px;background:linear-gradient(135deg,#eaffff,#62dfff)}
+  .node.resource-node .label{font-size:.68rem;padding:4px 8px;background:rgba(8,18,31,.72)}
+  .node[data-node="video1"]{left:28%;top:34%}
+  .node[data-node="video2"]{left:48%;top:30%}
+  .node[data-node="guidepdf"]{left:61%;top:24%}
+  .node[data-node="bibpdf"]{left:17%;top:38%}
+
+  @keyframes pulse{0%{transform:scale(.96);opacity:.8}70%{transform:scale(1.3);opacity:0}100%{opacity:0}}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.84rem}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+  /* Modals */
+  .overlay{position:absolute;inset:0;background:rgba(3,7,14,.58);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .overlay.show{display:flex}
+  .modal{width:min(92%,1200px);height:min(88%,760px);display:grid;grid-template-rows:auto 1fr;overflow:hidden;background:linear-gradient(180deg, rgba(10,19,32,.96), rgba(6,13,22,.96));border:1px solid rgba(255,255,255,.09);border-radius:26px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+  .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
+  .modal-header h2{margin:0 0 6px;font-size:1.3rem}
+  .modal-header p{margin:0;color:var(--muted);line-height:1.5;font-size:.94rem;max-width:860px}
+  .close{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.1);width:42px;height:42px;border-radius:12px;cursor:pointer;font-size:1.2rem}
+  .modal-body{padding:16px;overflow:auto}
+  .grid-2{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;min-height:100%}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .card h3{margin:0 0 10px;font-size:1.02rem}
+  .card p,.card li{color:var(--muted);line-height:1.55}
+  .card strong{color:var(--text)}
+  .story-callout{padding:14px 16px;border-radius:18px;background:linear-gradient(90deg, rgba(240,196,106,.12), rgba(124,233,255,.09));border:1px solid rgba(240,196,106,.18);margin-bottom:14px;color:#f7f1e0;line-height:1.6}
+
+  .resources-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .resource{display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:14px;border-radius:18px}
+  .resource small{color:var(--gold-2);letter-spacing:.08em;text-transform:uppercase}
+  .resource p{font-size:.9rem;margin:0;color:var(--muted)}
+  .resource-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .resource iframe{width:100%;height:280px;border:none;border-radius:14px;background:#0c1522}
+  .resource-preview{height:280px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#11233a,#0b1726);display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted)}
+  .resource-preview strong{display:block;color:var(--text);font-size:1.08rem;margin-bottom:8px}
+  .resource-preview em{color:var(--gold-2);font-style:normal}
+
+  .quiz-q{margin-bottom:16px;padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+  .quiz-q h4{margin:0 0 10px;font-size:1rem}
+  .quiz-options{display:grid;gap:8px}
+  .quiz-options label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);cursor:pointer}
+  .mission-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .status{font-weight:800;color:var(--gold-2)}
+
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .match-item{display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+  .match-item label{font-weight:700}
+  .match-item select{width:100%;padding:10px 12px;border-radius:12px;background:#111d30;color:var(--text);border:1px solid rgba(255,255,255,.1)}
+
+  .memory-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .memory-card{aspect-ratio:4/3;border:none;border-radius:18px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .45s;background:none;padding:0}
+  .memory-card.flipped,.memory-card.matched{transform:rotateY(180deg)}
+  .memory-face{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;backface-visibility:hidden;border:1px solid rgba(255,255,255,.08)}
+  .memory-front{background:linear-gradient(180deg,#213754,#13233a);font-weight:900;color:var(--gold-2);font-size:1.05rem;letter-spacing:.06em}
+  .memory-back{background:linear-gradient(180deg,#f2f6ff,#dde9ff);color:#142033;transform:rotateY(180deg);font-weight:700}
+
+  .altar-grid{display:grid;grid-template-columns:1fr .9fr;gap:16px}
+  .fragments{display:grid;gap:10px}
+  .fragment{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+  .fragment small{display:block;color:var(--muted)}
+  .fragment code{font-size:1rem;font-weight:900;color:var(--gold-2);background:rgba(240,196,106,.08);border:1px solid rgba(240,196,106,.18);padding:4px 8px;border-radius:10px}
+  .fragment.locked code{filter:blur(5px);opacity:.45}
+  .orb-box{display:grid;place-items:center;min-height:320px;position:relative}
+  .orb{width:160px;height:160px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 42%, rgba(255,245,218,.9) 0%, rgba(240,196,106,.72) 16%, rgba(124,233,255,.38) 38%, rgba(124,233,255,.08) 56%, rgba(0,0,0,0) 70%);box-shadow:0 0 28px rgba(240,196,106,.35),0 0 100px rgba(124,233,255,.2)}
+  .orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(255,255,255,.1)}
+  .orb::after{inset:-28px;border-color:rgba(240,196,106,.2)}
+  .orb-glow-0{filter:saturate(.6) brightness(.7)}
+  .orb-glow-1{filter:saturate(.8) brightness(.9)}
+  .orb-glow-2{filter:saturate(1) brightness(1.04)}
+  .orb-glow-3{filter:saturate(1.15) brightness(1.12)}
+  .toast{position:absolute;right:18px;bottom:18px;z-index:30;max-width:360px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg, rgba(17,30,50,.96), rgba(9,18,31,.96));border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow);display:none}
+  .toast.show{display:block;animation:toastIn .35s ease}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  .complete-banner{margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg, rgba(156,231,174,.14), rgba(240,196,106,.12));border:1px solid rgba(156,231,174,.24);font-weight:700;color:#f3fff3}
+
+  /* Responsive */
+  @media (max-width: 980px){
+    .stage{width:100vw;height:100vh;max-width:none;max-height:none;border-radius:0}
+    .grid-2,.altar-grid{grid-template-columns:1fr}
+    .resources-grid{grid-template-columns:1fr}
+    .memory-grid{grid-template-columns:repeat(3,1fr)}
+    .route-hint{display:none}
+  }
+  @media (max-width: 720px){
+    .topbar,.bottombar{padding:10px 12px}
+    .brand h1{font-size:1rem}
+    .node .label{font-size:.7rem;padding:4px 8px}
+    .node .pulse{width:28px;height:28px}
+    .memory-grid{grid-template-columns:repeat(2,1fr)}
+    .match-grid{grid-template-columns:1fr}
+    .intro-card{width:92%;padding:24px 20px}
+    .resource iframe{height:180px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <section class="intro" id="introScreen">
+      <div class="particles" id="particles"></div>
+      <div class="intro-card">
+        <div class="eyebrow">Módulo I · Pórtico del valle</div>
+        <h1 class="title">Valle del Primer Despertar</h1>
+        <p class="subtitle">Antes de entrar al mapa, detente un momento: este es el pórtico del Valle del Primer Despertar. El mundo no está roto. Solo se acostumbró a enseñar de una sola manera. Entre montañas antiguas aún resisten vestigios del juego: dinámicas, mecánicas y componentes. Cruza este valle, activa sus nodos y recupera el primer pulso del Orbe Lúdico.</p>
+        <div class="intro-actions">
+          <button class="btn btn-primary" id="enterValleyBtn">Cruzar el pórtico del valle</button>
+          <button class="btn btn-secondary" id="resetProgressBtn">Reiniciar progreso</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-screen hidden" id="mapScreen">
+      <div class="topbar">
+        <div class="brand">
+          <div>
+            <h1>Valle del Primer Despertar</h1>
+            <small>Explora libremente el mapa. Los fragmentos se revelan solo al superar cada misión.</small>
+          </div>
+        </div>
+        <div class="progress-pill" id="overallProgress">Fragmentos recuperados · 0/3</div>
+      </div>
+
+      <div class="map-wrap">
+        <div class="cartography"></div>
+        <div class="terrain">
+          <div class="compass"><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="o">O</span></div>
+          <div class="route-hint">Ruta sugerida: <strong>Campamento del Guía</strong> → <strong>Archivo de los Fundamentos</strong> → busca los hallazgos dispersos y luego explora libremente las pruebas del valle.</div>
+          <div class="mountain"></div>
+          <div class="ridge"></div>
+          <div class="altar-mountain"></div>
+          <div class="forest"></div>
+          <div class="lake"></div>
+          <div class="road r1"></div>
+          <div class="road r2"></div>
+          <div class="road r3"></div>
+          <div class="road r4"></div>
+          <div class="road r5"></div>
+        </div>
+
+        <button class="node available" data-node="guide">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Campamento del Guía</span>
+        </button>
+        <button class="node available" data-node="resources">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Archivo de los Fundamentos</span>
+        </button>
+        <button class="node resource-node available" data-node="video1">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Registro del Artesano</span>
+        </button>
+        <button class="node resource-node available" data-node="video2">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Crónica de Octalysis</span>
+        </button>
+        <button class="node resource-node available" data-node="guidepdf">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Codex del Valle</span>
+        </button>
+        <button class="node resource-node available" data-node="bibpdf">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Archivo del Horizonte</span>
+        </button>
+        <button class="node available" data-node="quiz">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Santuario del Primer Fragmento</span>
+        </button>
+        <button class="node available" data-node="match">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Cámara de Ecos Vinculados</span>
+        </button>
+        <button class="node available" data-node="memory">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Jardín de las Resonancias</span>
+        </button>
+        <button class="node available" data-node="altar">
+          <span class="pulse"><span class="icon"></span></span>
+          <span class="label">Altar del Orbe</span>
+        </button>
+      </div>
+
+      <div class="bottombar">
+        <div class="legend">
+          <span><i style="background:#7ce9ff"></i>Disponible</span>
+          <span><i style="background:#9ce7ae"></i>Completado</span>
+          <span><i style="background:#f0c46a"></i>Nodo ceremonial</span>
+        </div>
+        <div style="color:var(--muted);font-size:.86rem">Misiones del valle: <strong id="missionSummary">0</strong>/3 superadas</div>
+      </div>
+    </section>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <h2 id="modalTitle">Título</h2>
+            <p id="modalSubtitle">Descripción</p>
+          </div>
+          <button class="close" id="closeModalBtn" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const STORAGE_KEY = 'gami_modulo1_valle_despertar';
+  const missionCodes = {
+    quiz: 'AXR314',
+    match: 'LUM582',
+    memory: 'VYR207'
+  };
+
+  const stateDefaults = {
+    entered: false,
+    visited: {guide:false, resources:false, video1:false, video2:false, guidepdf:false, bibpdf:false},
+    missions: {
+      quiz: {completed:false, score:0, revealed:false},
+      match: {completed:false, revealed:false},
+      memory: {completed:false, moves:0, revealed:false}
+    }
+  };
+
+  const quizQuestions = [
+    {
+      q:'¿Qué busca la gamificación en contextos educativos?',
+      options:[
+        'Transformar toda actividad en un videojuego obligatorio',
+        'Usar elementos del juego para aumentar motivación, compromiso y sentido del aprendizaje',
+        'Sustituir por completo la evaluación tradicional por premios materiales',
+        'Evitar cualquier estructura o planificación didáctica'
+      ],
+      answer:1
+    },
+    {
+      q:'Según Werbach y Hunter, ¿cuáles son los tres niveles que suelen organizar una experiencia gamificada?',
+      options:['Dinámicas, mecánicas y componentes','Objetivos, castigos y premios','Tecnología, diseño y calificaciones','Avatares, rúbricas y plataformas'],
+      answer:0
+    },
+    {
+      q:'¿Qué describe mejor una dinámica?',
+      options:['La pieza visual concreta del sistema','La experiencia global o fuerza que orienta el comportamiento','Una pregunta de alternativa múltiple','Un recurso tecnológico obligatorio'],
+      answer:1
+    },
+    {
+      q:'¿Qué describe mejor una mecánica?',
+      options:['El motor de acciones, reglas y procesos que organiza la participación','La decoración gráfica de un curso','El hardware usado por el docente','La personalidad del estudiante'],
+      answer:0
+    },
+    {
+      q:'¿Cuál de estas opciones es un componente?',
+      options:['Inmersión','Feedback inmediato','Progreso','Narrativa'],
+      answer:1
+    },
+    {
+      q:'¿Por qué la motivación es clave en gamificación?',
+      options:['Porque reemplaza el aprendizaje por entretenimiento vacío','Porque sostiene el compromiso y favorece que el estudiante permanezca activo en la experiencia','Porque elimina por completo la necesidad de objetivos','Porque obliga a competir siempre'],
+      answer:1
+    },
+    {
+      q:'¿Qué riesgo aparece cuando el reto es demasiado fácil o demasiado difícil?',
+      options:['Se equilibra automáticamente la experiencia','No cambia nada relevante','Puede aparecer aburrimiento o frustración, afectando el compromiso','El alumnado aprende más rápido sin esfuerzo'],
+      answer:2
+    },
+    {
+      q:'¿Cuál sería una relación correcta?',
+      options:['Dinámicas = piezas tangibles; Componentes = sentido global','Mecánicas = reglas y acciones; Componentes = elementos concretos','Componentes = emoción general; Dinámicas = hardware','Mecánicas = decoración visual; Dinámicas = puntajes'],
+      answer:1
+    },
+    {
+      q:'¿Qué aporta el feedback en una experiencia gamificada?',
+      options:['Permite orientar el avance y ofrecer respuesta inmediata al jugador/estudiante','Sirve solo para asignar una nota final','No cumple función si hay narrativa','Hace que todo el curso sea más corto'],
+      answer:0
+    },
+    {
+      q:'¿Qué idea refleja mejor una gamificación significativa?',
+      options:['Agregar puntos sin relación con el objetivo formativo','Diseñar experiencias donde el juego apoye el propósito de aprendizaje','Usar recompensas sin explicar el sentido de la actividad','Cambiar el contenido por completo por una historia fantástica'],
+      answer:1
+    }
+  ];
+
+  const matchPairs = [
+    {term:'Dinámicas', match:'Experiencia global y fuerzas que orientan el juego'},
+    {term:'Mecánicas', match:'Reglas, acciones y procesos que mueven la experiencia'},
+    {term:'Componentes', match:'Elementos concretos como puntos, niveles o insignias'},
+    {term:'Progresión', match:'Sensación de avance visible a lo largo del recorrido'},
+    {term:'Recompensas', match:'Refuerzos que reconocen logros o hitos del jugador'},
+    {term:'Feedback', match:'Respuesta inmediata que informa cómo va el avance'},
+    {term:'Avatares', match:'Representación del jugador dentro del sistema'},
+    {term:'Niveles', match:'Escalones que estructuran el crecimiento o desbloqueo'}
+  ];
+
+  const memoryPairs = [
+    ['Dinámicas','Experiencia'],
+    ['Mecánicas','Acciones'],
+    ['Componentes','Elementos'],
+    ['Motivación','Compromiso'],
+    ['Inmersión','Profundidad'],
+    ['Progresión','Avance']
+  ];
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(stateDefaults);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(stateDefaults),
+        ...parsed,
+        visited:{...structuredClone(stateDefaults).visited, ...(parsed.visited||{})},
+        missions:{
+          quiz:{...structuredClone(stateDefaults).missions.quiz, ...(parsed.missions?.quiz||{})},
+          match:{...structuredClone(stateDefaults).missions.match, ...(parsed.missions?.match||{})},
+          memory:{...structuredClone(stateDefaults).missions.memory, ...(parsed.missions?.memory||{})}
+        }
+      };
+    }catch(e){
+      console.warn('No se pudo cargar el progreso', e);
+      return structuredClone(stateDefaults);
+    }
+  }
+
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){ console.warn('No se pudo guardar', e); }
+  }
+
+  const state = loadState();
+
+  const el = {
+    introScreen: document.getElementById('introScreen'),
+    mapScreen: document.getElementById('mapScreen'),
+    enterValleyBtn: document.getElementById('enterValleyBtn'),
+    resetProgressBtn: document.getElementById('resetProgressBtn'),
+    overlay: document.getElementById('overlay'),
+    closeModalBtn: document.getElementById('closeModalBtn'),
+    modalTitle: document.getElementById('modalTitle'),
+    modalSubtitle: document.getElementById('modalSubtitle'),
+    modalBody: document.getElementById('modalBody'),
+    overallProgress: document.getElementById('overallProgress'),
+    missionSummary: document.getElementById('missionSummary'),
+    toast: document.getElementById('toast'),
+    particles: document.getElementById('particles')
+  };
+
+  function notify(message){
+    el.toast.textContent = message;
+    el.toast.classList.add('show');
+    clearTimeout(notify._t);
+    notify._t = setTimeout(()=> el.toast.classList.remove('show'), 3200);
+  }
+
+  function createParticles(){
+    const count = 24;
+    for(let i=0;i<count;i++){
+      const p = document.createElement('span');
+      p.className = 'particle';
+      p.style.left = `${Math.random()*100}%`;
+      p.style.bottom = `${-10 - Math.random()*20}px`;
+      p.style.animationDuration = `${9 + Math.random()*10}s`;
+      p.style.animationDelay = `${Math.random()*8}s`;
+      p.style.transform = `scale(${0.7 + Math.random()*1.3})`;
+      el.particles.appendChild(p);
+    }
+  }
+
+  function completedCount(){
+    return ['quiz','match','memory'].filter(k => state.missions[k].completed).length;
+  }
+
+  function revealMission(nodeKey){
+    state.missions[nodeKey].revealed = true;
+    saveState();
+  }
+
+  function showIntro(){
+    el.introScreen.classList.remove('hidden');
+    el.mapScreen.classList.add('hidden');
+  }
+  function showMap(){
+    state.entered = true;
+    saveState();
+    el.introScreen.classList.add('hidden');
+    el.mapScreen.classList.remove('hidden');
+    renderMap();
+  }
+
+  function resetProgress(){
+    if(!confirm('¿Seguro que quieres reiniciar el Valle del Primer Despertar? Se perderá el avance de este módulo.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  function setNodeState(button, key){
+    button.classList.remove('available','completed');
+    if(key === 'altar'){
+      button.classList.add('available');
+      return;
+    }
+    if(['guide','resources','video1','video2','guidepdf','bibpdf'].includes(key)){
+      button.classList.add(state.visited[key] ? 'completed' : 'available');
+      return;
+    }
+    button.classList.add(state.missions[key].completed ? 'completed' : 'available');
+  }
+
+  function renderMap(){
+    const count = completedCount();
+    el.overallProgress.textContent = `Fragmentos recuperados · ${count}/3`;
+    el.missionSummary.textContent = String(count);
+    document.querySelectorAll('.node').forEach(btn => setNodeState(btn, btn.dataset.node));
+  }
+
+  function openModal(title, subtitle, html){
+    el.modalTitle.textContent = title;
+    el.modalSubtitle.textContent = subtitle;
+    el.modalBody.innerHTML = html;
+    el.overlay.classList.add('show');
+  }
+  function closeModal(){
+    el.overlay.classList.remove('show');
+    el.modalBody.innerHTML = '';
+  }
+
+  function youtubeEmbed(url){
+    const idMatch = url.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{11})/);
+    return idMatch ? `https://www.youtube.com/embed/${idMatch[1]}` : url;
+  }
+  function youtubeThumb(url){
+    const idMatch = url.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{11})/);
+    return idMatch ? `https://img.youtube.com/vi/${idMatch[1]}/hqdefault.jpg` : '';
+  }
+  function drivePreview(url){
+    const idMatch = url.match(/\/d\/([^/]+)/);
+    return idMatch ? `https://drive.google.com/file/d/${idMatch[1]}/preview` : url;
+  }
+
+  function guideView(){
+    state.visited.guide = true; saveState(); renderMap();
+    openModal(
+      'Campamento del Guía',
+      'Orientación inicial del valle y propósito del módulo.',
+      `
+      <div class="grid-2">
+        <div class="card">
+          <div class="story-callout">Has llegado al primer territorio de la travesía. Aquí aprenderás a distinguir las piezas que sostienen una experiencia gamificada: <strong>dinámicas</strong>, <strong>mecánicas</strong> y <strong>componentes</strong>. El valle no está cerrado: puedes recorrerlo libremente, pero cada prueba protege un fragmento oculto del Orbe.</div>
+          <h3>¿Qué debes lograr en esta expedición?</h3>
+          <ul>
+            <li>Explorar el <strong>Archivo de los Fundamentos</strong> y localizar los hallazgos repartidos por el mapa.</li>
+            <li>Superar la <strong>misión principal</strong> con al menos 7/10.</li>
+            <li>Completar las dos <strong>misiones secundarias</strong> para recuperar los ecos del valle.</li>
+            <li>Visitar el <strong>Altar del Orbe</strong> para revisar el estado del módulo.</li>
+          </ul>
+          <h3>Ruta sugerida</h3>
+          <p>No hay bloqueo duro. Puedes recorrer el mapa como sandbox, pero el orden recomendado es: guía → archivo → hallazgos repartidos → santuario → ecos vinculados → jardín → altar.</p>
+        </div>
+        <div class="card">
+          <h3>Lo que aprenderás esta semana</h3>
+          <ul>
+            <li>Qué es gamificación y qué no lo es.</li>
+            <li>Cómo se diferencian dinámicas, mecánicas y componentes.</li>
+            <li>Por qué motivación, feedback e inmersión importan al diseñar experiencias.</li>
+            <li>Cómo el equilibrio del desafío influye en el compromiso.</li>
+          </ul>
+          <div class="complete-banner">Consejo del guía: las recompensas del valle no se muestran antes. Cada código se revela únicamente cuando superas la prueba correspondiente.</div>
+        </div>
+      </div>`
+    );
+  }
+
+  function resourcesView(){
+    state.visited.resources = true; saveState(); renderMap();
+    openModal(
+      'Archivo de los Fundamentos',
+      'Mesa cartográfica del valle. Desde aquí reconoces dónde se ocultan las reliquias de esta semana.',
+      `
+      <div class="grid-2">
+        <div class="card">
+          <div class="story-callout">El archivo ya no guarda todos los recursos en un mismo estante. En esta versión del valle, los hallazgos quedaron dispersos por la cartografía. Busca los nodos menores del mapa para abrir cada registro y consultarlo desde su propio punto.</div>
+          <h3>Reliquias repartidas por el territorio</h3>
+          <ul>
+            <li><strong>Registro del Artesano</strong> — al noroeste del lago.</li>
+            <li><strong>Crónica de Octalysis</strong> — sobre la ruta central del valle.</li>
+            <li><strong>Codex del Valle</strong> — en la ladera que asciende al altar.</li>
+            <li><strong>Archivo del Horizonte</strong> — en los márgenes del bosque de estudio.</li>
+          </ul>
+          <div class="complete-banner">Puedes recorrer el mapa libremente. Los hallazgos no liberan códigos, pero te ayudarán a superar las tres pruebas principales del valle.</div>
+        </div>
+        <div class="card">
+          <h3>Consejo del cartógrafo</h3>
+          <p>Primero explora al menos uno o dos hallazgos, luego entra a las misiones. Así el valle se sentirá más coherente y las respuestas saldrán con más naturalidad.</p>
+          <div class="resources-grid">
+            <article class="resource"><small>Hallazgo</small><h3>Registro del Artesano</h3><p>Resumen visual de componentes básicos de un juego.</p></article>
+            <article class="resource"><small>Hallazgo</small><h3>Crónica de Octalysis</h3><p>Visión motivacional de Yu-kai Chou sobre gamificación.</p></article>
+            <article class="resource"><small>Hallazgo</small><h3>Codex del Valle</h3><p>Material base para el módulo.</p></article>
+            <article class="resource"><small>Hallazgo</small><h3>Archivo del Horizonte</h3><p>Panorámica conceptual para profundizar.</p></article>
+          </div>
+        </div>
+      </div>`
+    );
+  }
+
+  function openVideoResource(key,title,desc,url){
+    state.visited[key] = true; saveState(); renderMap();
+    const watchUrl = url.includes('/embed/') ? url.replace('/embed/','/watch?v=') : url;
+    openModal(
+      title,
+      desc,
+      `
+      <div class="grid-2" style="grid-template-columns:1.35fr .65fr">
+        <div class="card">
+          <iframe src="${url}" title="${title}" style="width:100%;height:430px;border:none;border-radius:16px;background:#0c1522" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <div class="resource-actions"><a class="btn btn-primary" href="${watchUrl}" target="_blank" rel="noopener">Abrir en YouTube</a></div>
+        </div>
+        <div class="card">
+          <h3>Sentido del hallazgo</h3>
+          <p>${desc}</p>
+          <p>Cuando regreses al mapa, este registro quedará marcado como consultado dentro del valle.</p>
+        </div>
+      </div>`
+    );
+  }
+
+  function openDocResource(key,title,desc,url){
+    state.visited[key] = true; saveState(); renderMap();
+    openModal(
+      title,
+      desc,
+      `
+      <div class="grid-2" style="grid-template-columns:1.35fr .65fr">
+        <div class="card">
+          <iframe src="${drivePreview(url)}" title="${title}" style="width:100%;height:470px;border:none;border-radius:16px;background:#0c1522"></iframe>
+          <div class="resource-actions"><a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener">Abrir documento</a></div>
+        </div>
+        <div class="card">
+          <h3>Clave de lectura</h3>
+          <p>${desc}</p>
+          <p>Este hallazgo queda registrado como consultado dentro del valle.</p>
+        </div>
+      </div>`
+    );
+  }
+
+  function quizView(){
+    const html = `
+      <div class="story-callout">El Santuario del Primer Fragmento solo responde ante quienes reconocen la arquitectura interna del juego. Obtén <strong>7 respuestas correctas</strong> para liberar el fragmento oculto.</div>
+      <form id="quizForm">
+        ${quizQuestions.map((item,idx)=>`
+          <section class="quiz-q">
+            <h4>${idx+1}. ${item.q}</h4>
+            <div class="quiz-options">
+              ${item.options.map((opt,op)=>`
+                <label><input type="radio" name="q${idx}" value="${op}" /> <span>${opt}</span></label>
+              `).join('')}
+            </div>
+          </section>
+        `).join('')}
+        <div class="mission-footer">
+          <div class="status">Estado actual: ${state.missions.quiz.completed ? 'Completada' : 'Pendiente'}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary" id="closeQuizBtn">Volver al mapa</button>
+            <button type="submit" class="btn btn-primary">Evaluar misión</button>
+          </div>
+        </div>
+      </form>`;
+    openModal('Santuario del Primer Fragmento', 'Misión principal · Quiz de 10 preguntas', html);
+
+    document.getElementById('closeQuizBtn').addEventListener('click', closeModal);
+    document.getElementById('quizForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      let correct = 0;
+      quizQuestions.forEach((q,idx)=>{
+        const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+        if(checked && Number(checked.value) === q.answer) correct++;
+      });
+      state.missions.quiz.score = correct;
+      if(correct >= 7){
+        state.missions.quiz.completed = true;
+        revealMission('quiz');
+        saveState(); renderMap();
+        openReward('Santuario del Primer Fragmento superado', `Has respondido ${correct}/10. El santuario ha reconocido tu avance y revela el fragmento oculto.`, missionCodes.quiz);
+      }else{
+        saveState();
+        notify(`Obtuviste ${correct}/10. Necesitas al menos 7 para liberar el fragmento.`);
+        quizView();
+      }
+    });
+  }
+
+  function matchView(){
+    const options = shuffle(matchPairs.map(p=>p.match));
+    const html = `
+      <div class="story-callout">En esta cámara los conceptos están separados. Debes reconstruir correctamente cada vínculo para liberar el eco del valle.</div>
+      <form id="matchForm">
+        <div class="match-grid">
+          ${matchPairs.map((pair,idx)=>`
+            <div class="match-item">
+              <label>${pair.term}</label>
+              <select data-index="${idx}">
+                <option value="">Selecciona su pareja correcta</option>
+                ${options.map(opt=>`<option value="${escapeHtml(opt)}">${opt}</option>`).join('')}
+              </select>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mission-footer">
+          <div class="status">Estado actual: ${state.missions.match.completed ? 'Completada' : 'Pendiente'}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary" id="closeMatchBtn">Volver al mapa</button>
+            <button type="submit" class="btn btn-primary">Comprobar vínculos</button>
+          </div>
+        </div>
+      </form>`;
+    openModal('Cámara de Ecos Vinculados', 'Misión secundaria · Términos pareados', html);
+    document.getElementById('closeMatchBtn').addEventListener('click', closeModal);
+    document.getElementById('matchForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      const selects = [...document.querySelectorAll('#matchForm select')];
+      const allCorrect = selects.every(sel => sel.value === matchPairs[Number(sel.dataset.index)].match);
+      if(allCorrect){
+        state.missions.match.completed = true;
+        revealMission('match');
+        saveState(); renderMap();
+        openReward('Ecos reconstruidos', 'Has vinculado correctamente todos los conceptos del valle. El eco oculto se ha revelado.', missionCodes.match);
+      }else{
+        notify('Aún hay vínculos incorrectos. Revisa las relaciones entre término y definición.');
+      }
+    });
+  }
+
+  function memoryView(){
+    const deck = buildMemoryDeck();
+    const html = `
+      <div class="story-callout">En el Jardín de las Resonancias, cada concepto solo despierta cuando encuentra su reflejo. Encuentra todas las parejas para liberar la resonancia viva.</div>
+      <div class="memory-top">
+        <div class="status">Movimientos: <span id="moveCount">0</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="closeMemoryBtn">Volver al mapa</button>
+          <button type="button" class="btn btn-secondary" id="resetMemoryBtn">Reiniciar memorice</button>
+        </div>
+      </div>
+      <div class="memory-grid" id="memoryGrid"></div>`;
+    openModal('Jardín de las Resonancias', 'Misión secundaria · Memorice conceptual', html);
+    document.getElementById('closeMemoryBtn').addEventListener('click', closeModal);
+    document.getElementById('resetMemoryBtn').addEventListener('click', memoryView);
+    mountMemory(deck);
+  }
+
+  function altarView(){
+    const count = completedCount();
+    const quizFrag = state.missions.quiz.completed ? missionCodes.quiz : '●●●●●●';
+    const matchFrag = state.missions.match.completed ? missionCodes.match : '●●●●●●';
+    const memoryFrag = state.missions.memory.completed ? missionCodes.memory : '●●●●●●';
+    const finalHtml = `
+      <div class="altar-grid">
+        <div class="card">
+          <h3>Estado del valle</h3>
+          <div class="fragments">
+            <div class="fragment"><div><strong>Campamento del Guía</strong><small>${state.visited.guide ? 'Visitado' : 'Pendiente'}</small></div><span>${state.visited.guide ? '✔' : '—'}</span></div>
+            <div class="fragment"><div><strong>Archivo de los Fundamentos</strong><small>${state.visited.resources ? 'Consultado' : 'Pendiente'}</small></div><span>${state.visited.resources ? '✔' : '—'}</span></div>
+            <div class="fragment"><div><strong>Reliquias del valle</strong><small>${['video1','video2','guidepdf','bibpdf'].filter(k=>state.visited[k]).length}/4 encontradas</small></div><span>${['video1','video2','guidepdf','bibpdf'].filter(k=>state.visited[k]).length}</span></div>
+            <div class="fragment ${state.missions.quiz.completed ? '' : 'locked'}"><div><strong>Primer Fragmento</strong><small>${state.missions.quiz.completed ? 'Recuperado' : 'Oculto'}</small></div><code>${quizFrag}</code></div>
+            <div class="fragment ${state.missions.match.completed ? '' : 'locked'}"><div><strong>Eco Vinculado</strong><small>${state.missions.match.completed ? 'Recuperado' : 'Oculto'}</small></div><code>${matchFrag}</code></div>
+            <div class="fragment ${state.missions.memory.completed ? '' : 'locked'}"><div><strong>Resonancia Viva</strong><small>${state.missions.memory.completed ? 'Recuperada' : 'Oculta'}</small></div><code>${memoryFrag}</code></div>
+          </div>
+          ${count===3 ? '<div class="complete-banner">El Valle del Primer Despertar ha sido consagrado. El primer pulso del Orbe vuelve a brillar.</div>' : ''}
+        </div>
+        <div class="card orb-box">
+          <div class="orb orb-glow-${count}"></div>
+          <h3 style="margin-top:20px">Estado del Orbe</h3>
+          <p style="text-align:center;max-width:320px">Fragmentos activados: <strong>${count}/3</strong>. Cada misión superada devuelve brillo al Orbe y deja al valle más cerca del despertar.</p>
+        </div>
+      </div>`;
+    openModal('Altar del Orbe', 'Aquí observas el estado ceremonial del módulo y los fragmentos recuperados.', finalHtml);
+  }
+
+  function openReward(title, text, code){
+    openModal(title, 'Código liberado · fragmento recuperado', `
+      <div class="grid-2">
+        <div class="card">
+          <div class="story-callout">${text}</div>
+          <h3>Fragmento revelado</h3>
+          <p>Guarda este código en tu registro principal del curso para subir el nivel de tu personaje.</p>
+          <div style="margin-top:18px;font-size:2rem;font-weight:900;letter-spacing:.16em;color:var(--gold-2)">${code}</div>
+        </div>
+        <div class="card">
+          <h3>Próximo paso sugerido</h3>
+          <ul>
+            <li>Regresa al mapa y explora el siguiente nodo del valle.</li>
+            <li>Consulta el <strong>Altar del Orbe</strong> para revisar tu progreso.</li>
+            <li>Al terminar las tres pruebas, habrás consagrado este primer territorio.</li>
+          </ul>
+          <div class="resource-actions"><button class="btn btn-primary" id="rewardMapBtn">Volver al mapa</button><button class="btn btn-secondary" id="rewardAltarBtn">Ir al altar</button></div>
+        </div>
+      </div>`);
+    document.getElementById('rewardMapBtn').addEventListener('click', closeModal);
+    document.getElementById('rewardAltarBtn').addEventListener('click', altarView);
+  }
+
+  function mountMemory(deck){
+    const grid = document.getElementById('memoryGrid');
+    const moveCount = document.getElementById('moveCount');
+    let open = [];
+    let lock = false;
+    let moves = 0;
+    let matched = 0;
+    grid.innerHTML = deck.map((card,idx)=>`
+      <button class="memory-card" data-index="${idx}" data-pair="${card.pair}">
+        <span class="memory-face memory-front">✦</span>
+        <span class="memory-face memory-back">${card.text}</span>
+      </button>`).join('');
+
+    grid.querySelectorAll('.memory-card').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+        btn.classList.add('flipped');
+        open.push(btn);
+        if(open.length === 2){
+          moves++; moveCount.textContent = String(moves);
+          const [a,b] = open;
+          if(a.dataset.pair === b.dataset.pair){
+            a.classList.add('matched'); b.classList.add('matched');
+            open = []; matched++;
+            if(matched === memoryPairs.length){
+              state.missions.memory.completed = true;
+              state.missions.memory.moves = moves;
+              revealMission('memory');
+              saveState(); renderMap();
+              setTimeout(()=> openReward('Resonancias despertadas', `Has completado el memorice en ${moves} movimientos. El jardín reconoce tu avance y libera la resonancia viva.`, missionCodes.memory), 250);
+            }
+          }else{
+            lock = true;
+            setTimeout(()=>{
+              a.classList.remove('flipped'); b.classList.remove('flipped');
+              open = []; lock = false;
+            }, 760);
+          }
+        }
+      });
+    });
+  }
+
+  function buildMemoryDeck(){
+    const deck = [];
+    memoryPairs.forEach((pair,idx)=>{
+      deck.push({text:pair[0], pair:String(idx)});
+      deck.push({text:pair[1], pair:String(idx)});
+    });
+    return shuffle(deck);
+  }
+
+  function shuffle(arr){
+    const copy = arr.slice();
+    for(let i = copy.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function bindEvents(){
+    el.enterValleyBtn.addEventListener('click', showMap);
+    el.resetProgressBtn.addEventListener('click', resetProgress);
+    el.closeModalBtn.addEventListener('click', closeModal);
+    el.overlay.addEventListener('click', (e)=>{ if(e.target === el.overlay) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+    document.querySelectorAll('.node').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const key = btn.dataset.node;
+        if(key === 'guide') return guideView();
+        if(key === 'resources') return resourcesView();
+        if(key === 'video1') return openVideoResource('video1','Registro del Artesano','Video propio de GamiAula sobre los elementos de un juego y su utilidad para gamificar con intención.','https://www.youtube.com/embed/AvJHrNh7S4M');
+        if(key === 'video2') return openVideoResource('video2','Crónica de Octalysis','Charla TEDx de Yu-kai Chou sobre el potencial de la gamificación para transformar positivamente experiencias y sistemas.','https://www.youtube.com/embed/v5Qjuegtiyc');
+        if(key === 'guidepdf') return openDocResource('guidepdf','Codex del Valle','Documento base de la semana para organizar conceptos, vocabulario y relaciones entre dinámicas, mecánicas y componentes.','https://drive.google.com/file/d/1mR55X2m_FUKMvFN0Cd0vxR9qbOZ8eejG/view?usp=sharing');
+        if(key === 'bibpdf') return openDocResource('bibpdf','Archivo del Horizonte','Bibliografía de profundización para reforzar motivación, inmersión, compromiso e interacción desde la lógica gamificada.','https://drive.google.com/file/d/1mPsws9GROvD2tYWSUnW0OVuCkZhGj3KC/view?usp=sharing');
+        if(key === 'quiz') return quizView();
+        if(key === 'match') return matchView();
+        if(key === 'memory') return memoryView();
+        if(key === 'altar') return altarView();
+      });
+    });
+  }
+
+  function init(){
+    createParticles();
+    bindEvents();
+    if(state.entered){ showMap(); } else { showIntro(); }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
